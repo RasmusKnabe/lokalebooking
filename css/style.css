@@ -26,8 +26,14 @@
   --attention: #8a5300; /* beskeder, der kræver opmærksomhed (6,3:1 mod hvid) */
   --on-attention: #ffffff;
   --focus: #1f5fad;
+  --card-border: #d4d4cf; /* kort er ikke betjeningselementer, så en lys kant er nok */
+  --header-bg: #1f5fad;   /* profilfarve i headeren (hvid tekst 6,4:1) */
+  --header-text: #ffffff;
+  --header-accent: #174a87;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06);
 
   --radius: 8px;
+  --radius-card: 12px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 1rem;
@@ -50,6 +56,11 @@
     --attention: #f2c46d;
     --on-attention: #121212;
     --focus: #8ab4f8;
+    --card-border: #3a3a3a;
+    --header-bg: #1e1e1e; /* mørkt tema: ingen stor lys flade, kun en blå streg */
+    --header-text: #ededed;
+    --header-accent: #8ab4f8;
+    --shadow: none;
   }
 }
 
@@ -105,10 +116,20 @@ main,
   margin: 0 auto;
   padding: var(--space-3);
 }
+.site-footer {
+  font-size: 0.875rem;
+}
 
 .site-header-bar {
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  background: var(--header-bg);
+  color: var(--header-text);
+  border-bottom: 3px solid var(--header-accent);
+}
+.site-header-bar a {
+  color: var(--header-text);
+}
+.site-header-bar :focus-visible {
+  outline-color: var(--header-text);
 }
 .site-header {
   display: flex;
@@ -119,9 +140,22 @@ main,
 }
 
 .site-header .brand {
-  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
   font-weight: 700;
   text-decoration: none;
+}
+
+/* Ikoner: inline SVG i teksten (ingen ekstra filer), farve fra teksten */
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+.site-nav .icon {
+  display: none; /* vises kun i bundmenuen på mobil */
 }
 
 /* Administration bruges på computer: bredere layout */
@@ -133,6 +167,11 @@ body.wide .site-footer {
 
 a {
   color: var(--primary);
+}
+
+.site-footer {
+  font-size: 0.875rem;
+  border-top: 1px solid var(--card-border);
 }
 
 /* Hovedmenu: store klikområder, aktuel side markeret med mere end farve */
@@ -154,15 +193,23 @@ a {
   text-decoration-thickness: 3px;
 }
 
+/* Typografisk skala: få, tydelige niveauer */
 h1 {
-  font-size: 1.75rem;
-  line-height: 1.2;
-  margin: var(--space-4) 0 var(--space-3);
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: var(--space-5) 0 var(--space-4);
 }
 
 h2 {
   font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
   margin: var(--space-5) 0 var(--space-3);
+}
+
+main {
+  padding-bottom: var(--space-5);
 }
 
 .muted {
@@ -188,8 +235,14 @@ h2 {
   color: var(--on-primary);
 }
 .btn-secondary {
-  background: transparent;
+  background: var(--surface);
   color: var(--primary);
+}
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--primary) 85%, var(--text));
+}
+.btn-secondary:hover {
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
 }
 
 /* Formularer */
@@ -207,6 +260,14 @@ h2 {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+.panel {
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
 }
 
 fieldset {
@@ -264,10 +325,11 @@ legend {
 .room {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-3);
+  padding: 1.125rem 1.25rem;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
 }
 .room h3 {
   margin: 0;
@@ -278,6 +340,10 @@ legend {
 }
 .room-meta {
   color: var(--muted);
+  font-size: 0.9375rem;
+}
+.room .actions {
+  margin-top: var(--space-1);
 }
 /* Booking, der starter snart: påmindelsen står i selve kortet (P3) */
 .room-soon {
@@ -346,10 +412,15 @@ legend {
   margin: 0;
 }
 .tile {
-  padding: var(--space-3);
+  padding: var(--space-3) 1.25rem;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+}
+.tile dt {
+  color: var(--muted);
+  font-size: 0.9375rem;
 }
 .tile dd {
   margin: 0;
@@ -368,11 +439,17 @@ caption {
   color: var(--muted);
   margin-bottom: var(--space-2);
 }
+table {
+  background: var(--surface);
+}
 th,
 td {
   text-align: left;
-  padding: var(--space-2);
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--card-border);
+}
+thead th {
+  border-bottom: 2px solid var(--border);
 }
 .num {
   text-align: right;
@@ -390,10 +467,12 @@ summary {
 
 /* Beskeder (fejl, bekræftelse) */
 .notice {
-  padding: var(--space-3);
-  border-left: 4px solid var(--primary);
+  padding: 1.125rem 1.25rem;
   background: var(--surface);
-  border-radius: var(--radius);
+  border: 1px solid var(--card-border);
+  border-left: 6px solid var(--primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
 }
 
 .notice h2,
@@ -442,7 +521,7 @@ dialog {
   width: calc(100% - 2rem);
   padding: var(--space-4);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--bg);
   color: var(--text);
 }
@@ -460,7 +539,7 @@ dialog h2 {
 */
 @media (max-width: 40rem) and (min-height: 30rem) {
   body:not(.wide) {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
   body:not(.wide) .site-nav {
     position: fixed;
@@ -479,13 +558,23 @@ dialog h2 {
   }
   body:not(.wide) .site-nav a {
     display: flex;
+    flex-direction: column;
     justify-content: center;
-    min-height: 3.5rem;
+    gap: 2px;
+    min-height: 3.75rem;
     padding: var(--space-1);
+    color: var(--primary);
     text-align: center;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     text-decoration: none;
     border-top: 4px solid transparent;
+  }
+  body:not(.wide) .site-nav .icon {
+    display: block;
+  }
+  body:not(.wide) .site-nav :focus-visible {
+    outline-color: var(--focus);
+    outline-offset: -4px;
   }
   /* Aktuel side: tyk streg + fed tekst, ikke kun farve */
   body:not(.wide) .site-nav a[aria-current="page"] {

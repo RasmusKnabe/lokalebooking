@@ -258,7 +258,8 @@ function updateBadge() {
   const link = $('.site-nav a[href="mine-bookinger.html"]');
   if (!link) return;
   const n = store.get().filter((b) => b.besked && !b.set).length;
-  link.innerHTML = n ? `Mine bookinger <span class="badge">${n}<span class="visually-hidden"> ${n === 1 ? "ny besked" : "nye beskeder"}</span></span>` : "Mine bookinger";
+  const label = $(".nav-label", link) || link;
+  label.innerHTML = n ? `Mine bookinger <span class="badge">${n}<span class="visually-hidden"> ${n === 1 ? "ny besked" : "nye beskeder"}</span></span>` : "Mine bookinger";
 }
 
 /* ---------- Side: Find et lokale (index.html) ---------- */
