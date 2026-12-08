@@ -22,6 +22,8 @@
   --on-primary: #ffffff;
   --free: #1e7b34;
   --busy: #b3261e;
+  --attention: #8a5300; /* beskeder, der kræver opmærksomhed (6,3:1 mod hvid) */
+  --on-attention: #ffffff;
   --focus: #1f5fad;
 
   --radius: 8px;
@@ -43,6 +45,8 @@
     --on-primary: #121212;
     --free: #7dd69b;
     --busy: #f2b8b5;
+    --attention: #f2c46d;
+    --on-attention: #121212;
     --focus: #8ab4f8;
   }
 }
@@ -276,7 +280,7 @@ legend {
 }
 /* Besked fra administrationen: skal kunne ses med det samme (mærkat + kraftig ramme, ikke kun farve) */
 .room-changed {
-  border: 2px solid var(--primary);
+  border: 2px solid var(--attention);
   border-left-width: 8px;
   background: var(--bg);
 }
@@ -286,8 +290,8 @@ legend {
   justify-self: start;
   padding: 0.125rem var(--space-2);
   border-radius: 999px;
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--attention);
+  color: var(--on-attention);
   font-size: 0.875rem;
   font-weight: 700;
 }
