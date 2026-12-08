@@ -271,7 +271,8 @@ legend {
   color: var(--muted);
 }
 /* Booking, der starter snart: påmindelsen står i selve kortet (P3) */
-.room-soon {
+.room-soon,
+.room-changed {
   border-left: 4px solid var(--primary);
 }
 /* Hele kortet er klikbart, men linket er stadig ét fokuspunkt */

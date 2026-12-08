@@ -32,6 +32,7 @@ const CONFLICTS = {
     aarsag: "Hold DAT2 er flyttet til lokale 2.14. Undervisning har forrang for gruppebookinger.",
     berort: "Studerende · 4 personer · stille lokale",
     besked: "Lokalet skal bruges til undervisning.",
+    mia: true, // konflikten berører Mias booking (b5), så hun får beskeden i Mine bookinger
     alternativer: [
       { rum: "2.08", note: "Samme etage · 4 pladser · stille · kun trapper" },
       { rum: "0.12", note: "Stueetage · 4 pladser · stille · trinfri adgang" },
@@ -101,6 +102,11 @@ const store = {
     catch { return { paamindelser: true }; }
   },
   saveSettings(s) { localStorage.setItem("lb-indstillinger", JSON.stringify(s)); },
+  // Løste konflikter (Marks side)
+  resolved() {
+    try { return JSON.parse(localStorage.getItem("lb-konflikter")) || {}; } catch { return {}; }
+  },
+  resolve(id) { localStorage.setItem("lb-konflikter", JSON.stringify({ ...this.resolved(), [id]: true })); },
 };
 
 // Eksempelbookinger. Den første starter om ca. 15 minutter, så påmindelsen (P3) kan vises.
@@ -108,6 +114,8 @@ function seed() {
   const start = Math.min(Math.ceil((nowMin() + 15) / 5) * 5, 21 * 60);
   return [
     { id: "b1", rum: "2.14", dato: today(), fra: start, til: start + 120, status: "aktiv" },
+    // b5 er Mias booking i Marks konflikt 1 (skemaændring i lokale 2.14)
+    { id: "b5", rum: "2.14", dato: addDays(1), fra: 600, til: 720, status: "aktiv" },
     { id: "b2", rum: "1.05", dato: addDays(2), fra: 780, til: 900, status: "aktiv" },
     { id: "b3", rum: "2.16", dato: addDays(-5), fra: 600, til: 720, status: "aktiv" },
     { id: "b4", rum: "0.12", dato: addDays(-12), fra: 840, til: 960, status: "frigivet" },
@@ -121,6 +129,7 @@ const byTime = (a, b) => (a.dato + hm(a.fra)).localeCompare(b.dato + hm(b.fra));
 if (new URLSearchParams(location.search).has("nulstil")) {
   localStorage.removeItem("lb-bookinger");
   localStorage.removeItem("lb-indstillinger");
+  localStorage.removeItem("lb-konflikter");
   location.replace(location.pathname);
 }
 
@@ -225,6 +234,15 @@ dialog?.addEventListener("close", () => {
   }
   dialog.returnValue = "";
 });
+
+/* ---------- Fælles: ulæste beskeder i menuen ---------- */
+
+function updateBadge() {
+  const link = $('.site-nav a[href="mine-bookinger.html"]');
+  if (!link) return;
+  const n = store.get().filter((b) => b.besked && !b.set).length;
+  link.textContent = n ? `Mine bookinger (${n} ny besked)` : "Mine bookinger";
+}
 
 /* ---------- Side: Find et lokale (index.html) ---------- */
 
@@ -397,21 +415,49 @@ function initConfirmed() {
 function initMine() {
   const render = () => {
     const all = store.get();
-    const upcoming = all.filter((b) => b.status === "aktiv" && !isPast(b)).sort(byTime);
-    const past = all.filter((b) => (isPast(b) || b.status === "frigivet") && b.dato >= addDays(-30)).sort(byTime).reverse();
+    // Kommende: aktive bookinger + aflyste bookinger, hvis beskeden endnu ikke er læst
+    const upcoming = all.filter((b) => !isPast(b) && (b.status === "aktiv" || (b.status === "annulleret" && !b.set))).sort(byTime);
+    const past = all.filter((b) => !upcoming.includes(b) && (isPast(b) || b.status !== "aktiv") && b.dato >= addDays(-30)).sort(byTime).reverse();
 
     // P3: påmindelsen vises i selve bookingkortet, når bookingen starter inden for 30 minutter
     const remind = store.settings().paamindelser;
     const isSoon = (b) => remind && b.dato === today() && b.fra - nowMin() <= 30 && !b.svaret;
+    const seenButton = (b) => `<button class="btn btn-secondary" type="button" data-seen="${esc(b.id)}">OK</button>`;
 
-    $("#upcoming").innerHTML = upcoming.length
-      ? `<ul class="room-list">${upcoming.map((b) => {
-          const soon = isSoon(b);
-          const min = b.fra - nowMin();
-          return `
+    const card = (b) => {
+      // Besked fra administrationen: bookingen kunne ikke flyttes
+      if (b.status === "annulleret") {
+        return `
+          <li class="room room-changed">
+            <h3>Lokale ${esc(b.rum)} kan ikke bruges</h3>
+            <p class="room-meta">${esc(fmtWhen(b))}</p>
+            <p><strong>Besked fra administrationen:</strong> ${esc(b.besked)} Vi fandt ikke et andet ledigt lokale, der passer.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="index.html?${searchQuery({ dato: b.dato, fra: Math.floor(b.fra / 60), til: Math.ceil(b.til / 60), personer: 4 })}">Find et nyt lokale</a>
+              ${seenButton(b)}
+            </div>
+          </li>`;
+      }
+      // Besked fra administrationen: bookingen er flyttet
+      if (b.besked && !b.set) {
+        return `
+          <li class="room room-changed">
+            <h3>Lokale ${esc(b.rum)}</h3>
+            <p class="room-meta">${esc(fmtWhen(b))} · ${esc(room(b.rum).placering)}</p>
+            <p><strong>Din booking er flyttet fra lokale ${esc(b.flyttetFra)}.</strong> ${esc(b.besked)}</p>
+            <div class="actions">
+              ${seenButton(b)}
+              <a class="btn btn-secondary" href="index.html?${searchQuery({ dato: b.dato, fra: Math.floor(b.fra / 60), til: Math.ceil(b.til / 60), personer: 4 })}">Find et andet lokale</a>
+            </div>
+          </li>`;
+      }
+      const soon = isSoon(b);
+      const min = b.fra - nowMin();
+      return `
           <li class="room${soon ? " room-soon" : ""}">
             <h3>Lokale ${esc(b.rum)}</h3>
             <p class="room-meta">${esc(fmtWhen(b))} · ${esc(room(b.rum).placering)}</p>
+            ${b.flyttetFra ? `<p class="muted">Flyttet fra lokale ${esc(b.flyttetFra)} af administrationen</p>` : ""}
             ${soon ? `<p><strong>${min > 0 ? `Starter om ${min} min.` : "Er startet."} Skal du stadig bruge lokalet?</strong></p>` : ""}
             <div class="actions">
               ${soon ? `<button class="btn btn-primary" type="button" data-keep="${esc(b.id)}">Ja, jeg kommer</button>` : ""}
@@ -419,13 +465,19 @@ function initMine() {
             </div>
             ${soon ? `<p class="muted">Du kan slå påmindelser fra under <a href="indstillinger.html">Indstillinger</a>.</p>` : ""}
           </li>`;
-        }).join("")}</ul>`
+    };
+
+    $("#upcoming").innerHTML = upcoming.length
+      ? `<ul class="room-list">${upcoming.map(card).join("")}</ul>`
       : `<p>Du har ingen kommende bookinger.</p><p><a class="btn btn-primary" href="index.html">Find et lokale</a></p>`;
 
+    const label = { frigivet: "Frigivet", annulleret: "Aflyst af administrationen" };
     $("#past").innerHTML = past.length
       ? `<ul class="plain-list">${past.map((b) =>
-          `<li>Lokale ${esc(b.rum)} · ${esc(fmtWhen(b))} · <span class="muted">${b.status === "frigivet" ? "Frigivet" : "Afsluttet"}</span></li>`).join("")}</ul>`
+          `<li>Lokale ${esc(b.rum)} · ${esc(fmtWhen(b))} · <span class="muted">${label[b.status] || "Afsluttet"}</span></li>`).join("")}</ul>`
       : `<p class="muted">Ingen tidligere bookinger.</p>`;
+
+    updateBadge();
   };
 
   render();
@@ -433,10 +485,16 @@ function initMine() {
 
   document.addEventListener("click", (event) => {
     const keep = event.target.closest("[data-keep]");
-    if (!keep) return;
-    const b = store.update(keep.dataset.keep, { svaret: true });
-    render();
-    announce(`<p>Tak. Lokale ${esc(b.rum)} er stadig booket til dig.</p>`, true);
+    const seen = event.target.closest("[data-seen]");
+    if (keep) {
+      const b = store.update(keep.dataset.keep, { svaret: true });
+      render();
+      announce(`<p>Tak. Lokale ${esc(b.rum)} er stadig booket til dig.</p>`, true);
+    } else if (seen) {
+      store.update(seen.dataset.seen, { set: true });
+      render();
+      announce("<p>Beskeden er markeret som læst.</p>", true);
+    }
   });
 }
 
@@ -457,6 +515,21 @@ function initSettings() {
 
 /* ---------- Side: Konflikt (admin/konflikt.html) ---------- */
 
+// Når Mark flytter eller aflyser, ændres den berørte booking, og den berørte får en besked
+function notifyAffected(c, nytRum) {
+  if (!c.mia) return;
+  const list = store.get();
+  const dato = addDays(c.dag);
+  let b = list.find((x) => x.rum === c.rum && x.dato === dato && x.fra === c.fra);
+  if (b && b.status !== "aktiv") return; // allerede frigivet: ingen besked nødvendig
+  if (!b) {
+    b = { id: "b" + Date.now(), rum: c.rum, dato, fra: c.fra, til: c.til, status: "aktiv" };
+    list.push(b);
+  }
+  Object.assign(b, nytRum ? { rum: nytRum, flyttetFra: c.rum } : { status: "annulleret" }, { besked: c.besked, set: false });
+  store.set(list);
+}
+
 function initConflict() {
   const p = new URLSearchParams(location.search);
   const c = CONFLICTS[p.get("id")];
@@ -467,6 +540,13 @@ function initConflict() {
   }
   const when = fmtWhen({ dato: addDays(c.dag), fra: c.fra, til: c.til });
   document.title = `${c.titel} · Administration`;
+
+  if (store.resolved()[p.get("id")]) {
+    main.innerHTML = `<h1>${esc(c.titel)}</h1>
+      <div class="notice notice-success"><h2>Konflikten er allerede løst</h2>
+      <p><a href="index.html">Til oversigten</a></p></div>`;
+    return;
+  }
 
   const message = (rum) => `
     <p><strong>Din booking af lokale ${c.rum} er flyttet</strong></p>
@@ -518,19 +598,35 @@ function initConflict() {
         <p>Den oprindelige booking er bevaret, og ingen har fået besked. Prøv igen, eller vælg et andet lokale.</p></div>`);
       return;
     }
+    const nytRum = form.rum.value;
+    notifyAffected(c, nytRum);
+    store.resolve(p.get("id"));
     form.remove();
     show(`<div class="notice notice-success"><h2>Konflikten er løst</h2>
-      <p>Bookingen er flyttet til lokale ${esc(form.rum.value)}. Den berørte har fået besked.</p>
+      <p>Bookingen er flyttet til lokale ${esc(nytRum)}. Den berørte har fået besked.</p>
       <p><a class="btn btn-primary" href="index.html">Til oversigten</a></p></div>`);
   });
 
   $("#no-solution").addEventListener("click", () => {
+    notifyAffected(c, null);
     form.remove();
     show(`<div class="notice"><h2>Konflikten er stadig åben</h2>
       <p>Den berørte har fået besked om, at lokale ${esc(c.rum)} ikke kan bruges, med et link til at finde et nyt lokale.
       Konflikten står fortsat på oversigten.</p>
       <p><a class="btn btn-primary" href="index.html">Til oversigten</a></p></div>`);
   });
+}
+
+/* ---------- Side: Marks oversigt (admin/index.html) ---------- */
+
+function initAdmin() {
+  const resolved = store.resolved();
+  document.querySelectorAll("[data-conflict]").forEach((li) => {
+    if (resolved[li.dataset.conflict]) li.remove();
+  });
+  const left = document.querySelectorAll("[data-conflict]").length;
+  $("#conflict-count").textContent = left;
+  if (!left) $("#conflict-list").outerHTML = "<p>Der er ingen konflikter lige nu.</p>";
 }
 
 /* ---------- Start ---------- */
@@ -542,4 +638,6 @@ function initConflict() {
   mine: initMine,
   settings: initSettings,
   conflict: initConflict,
+  admin: initAdmin,
 })[document.body.dataset.page]?.();
+updateBadge();

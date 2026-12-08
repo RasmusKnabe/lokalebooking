@@ -8,7 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../css/style.css">
 </head>
-<body class="wide">
+<body data-page="admin" class="wide">
   <a class="skip-link" href="#indhold">Spring til indhold</a>
 
   <header class="site-header">
@@ -29,17 +29,17 @@
     <h2 class="visually-hidden">Nøgletal i dag</h2>
     <dl class="tiles">
       <div class="tile"><dt>Bookinger i dag</dt><dd>34</dd></div>
-      <div class="tile"><dt>Konflikter</dt><dd>2</dd></div>
+      <div class="tile"><dt>Konflikter</dt><dd id="conflict-count">2</dd></div>
       <div class="tile"><dt>Ledige lokaler nu</dt><dd>5</dd></div>
     </dl>
 
     <h2>Konflikter, der kræver handling</h2>
-    <ul class="room-list">
-      <li class="room room-link">
+    <ul class="room-list" id="conflict-list">
+      <li class="room room-link" data-conflict="1">
         <h3><a href="konflikt.html?id=1">Skemaændring: undervisning skal bruge lokale 2.14</a></h3>
         <p class="room-meta">I morgen · 10:00–12:00 · 1 studenterbooking skal flyttes</p>
       </li>
-      <li class="room room-link">
+      <li class="room room-link" data-conflict="2">
         <h3><a href="konflikt.html?id=2">Lokale 3.02 er lukket: projektoren repareres</a></h3>
         <p class="room-meta">Om 2 dage · 13:00–15:00 · 1 underviserbooking skal flyttes</p>
       </li>
@@ -88,7 +88,7 @@
   </main>
 
   <footer class="site-footer muted">
-    <p>Eksamensprototype · Ingen tracking eller cookies · <a href="../index.html">Skift til studerende (Mia)</a></p>
+    <p>Eksamensprototype · Ingen tracking eller cookies · <a href="../mine-bookinger.html">Skift til studerende (Mia)</a> · <a href="../index.html?nulstil">Nulstil demo</a></p>
   </footer>
 
   <script src="../js/app.js" defer></script>
