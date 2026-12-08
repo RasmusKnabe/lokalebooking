@@ -400,27 +400,26 @@ function initMine() {
     const upcoming = all.filter((b) => b.status === "aktiv" && !isPast(b)).sort(byTime);
     const past = all.filter((b) => (isPast(b) || b.status === "frigivet") && b.dato >= addDays(-30)).sort(byTime).reverse();
 
-    // P3: påmindelse, når en booking starter inden for 30 minutter
-    const soon = store.settings().paamindelser &&
-      upcoming.find((b) => b.dato === today() && b.fra - nowMin() <= 30 && !b.svaret);
-    $("#reminder").innerHTML = soon ? `
-      <div class="notice">
-        <h2>Skal du stadig bruge lokale ${esc(soon.rum)}?</h2>
-        <p>I dag kl. ${hm(soon.fra)}–${hm(soon.til)} · ${esc(room(soon.rum).etage)}</p>
-        <div class="actions">
-          <button class="btn btn-primary" type="button" data-keep="${esc(soon.id)}">Ja, jeg kommer</button>
-          ${releaseButton(soon)}
-        </div>
-        <p class="muted">Du kan slå påmindelser fra under <a href="indstillinger.html">Indstillinger</a>.</p>
-      </div>` : "";
+    // P3: påmindelsen vises i selve bookingkortet, når bookingen starter inden for 30 minutter
+    const remind = store.settings().paamindelser;
+    const isSoon = (b) => remind && b.dato === today() && b.fra - nowMin() <= 30 && !b.svaret;
 
     $("#upcoming").innerHTML = upcoming.length
-      ? `<ul class="room-list">${upcoming.map((b) => `
-          <li class="room">
+      ? `<ul class="room-list">${upcoming.map((b) => {
+          const soon = isSoon(b);
+          const min = b.fra - nowMin();
+          return `
+          <li class="room${soon ? " room-soon" : ""}">
             <h3>Lokale ${esc(b.rum)}</h3>
             <p class="room-meta">${esc(fmtWhen(b))} · ${esc(room(b.rum).placering)}</p>
-            <div class="actions">${releaseButton(b)}</div>
-          </li>`).join("")}</ul>`
+            ${soon ? `<p><strong>${min > 0 ? `Starter om ${min} min.` : "Er startet."} Skal du stadig bruge lokalet?</strong></p>` : ""}
+            <div class="actions">
+              ${soon ? `<button class="btn btn-primary" type="button" data-keep="${esc(b.id)}">Ja, jeg kommer</button>` : ""}
+              ${releaseButton(b)}
+            </div>
+            ${soon ? `<p class="muted">Du kan slå påmindelser fra under <a href="indstillinger.html">Indstillinger</a>.</p>` : ""}
+          </li>`;
+        }).join("")}</ul>`
       : `<p>Du har ingen kommende bookinger.</p><p><a class="btn btn-primary" href="index.html">Find et lokale</a></p>`;
 
     $("#past").innerHTML = past.length

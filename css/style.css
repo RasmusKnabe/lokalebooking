@@ -270,6 +270,10 @@ legend {
 .room-meta {
   color: var(--muted);
 }
+/* Booking, der starter snart: påmindelsen står i selve kortet (P3) */
+.room-soon {
+  border-left: 4px solid var(--primary);
+}
 /* Hele kortet er klikbart, men linket er stadig ét fokuspunkt */
 .room-link {
   position: relative;
@@ -362,6 +366,7 @@ summary {
   border-radius: var(--radius);
 }
 
+.notice h2,
 .notice h3 {
   margin: 0 0 var(--space-1);
   font-size: 1.05rem;
