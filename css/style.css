@@ -102,12 +102,47 @@ main,
 
 .site-header {
   border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
 }
 
-.site-header a {
+.site-header .brand {
   color: var(--text);
   font-weight: 700;
   text-decoration: none;
+}
+
+/* Administration bruges på computer: bredere layout */
+body.wide .site-header,
+body.wide main,
+body.wide .site-footer {
+  max-width: 64rem;
+}
+
+a {
+  color: var(--primary);
+}
+
+/* Hovedmenu: store klikområder, aktuel side markeret med mere end farve */
+.site-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.site-nav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration-thickness: 3px;
 }
 
 h1 {
@@ -134,6 +169,9 @@ h2 {
   border: 2px solid var(--primary);
   font: inherit;
   font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 .btn-primary {
@@ -160,6 +198,36 @@ h2 {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+fieldset {
+  border: 0;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+legend {
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  accent-color: var(--primary);
+}
+[aria-invalid="true"] {
+  border: 2px solid var(--busy) !important;
 }
 
 /* Status vises med tekst + ikon + farve, aldrig kun farve (WCAG 1.4.1) */
@@ -196,9 +264,94 @@ h2 {
   margin: 0;
   font-size: 1.125rem;
 }
-.room-meta {
+.room p {
   margin: 0;
+}
+.room-meta {
   color: var(--muted);
+}
+/* Hele kortet er klikbart, men linket er stadig ét fokuspunkt */
+.room-link {
+  position: relative;
+}
+.room-link h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.room-link:hover {
+  border-color: var(--primary);
+}
+
+.plain-list {
+  padding-left: var(--space-4);
+}
+.plain-list li + li {
+  margin-top: var(--space-1);
+}
+
+/* Detaljer om et lokale eller en konflikt */
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+.details dt {
+  color: var(--muted);
+}
+.details dd {
+  margin: 0;
+}
+
+/* Administration: nøgletal og tabeller */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.tile {
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.tile dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+caption {
+  text-align: left;
+  color: var(--muted);
+  margin-bottom: var(--space-2);
+}
+th,
+td {
+  text-align: left;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+details {
+  margin: var(--space-3) 0;
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }
 
 /* Beskeder (fejl, bekræftelse) */
@@ -224,6 +377,22 @@ h2 {
 }
 .notice-success {
   border-left-color: var(--free);
+}
+
+.notice + .notice,
+.notice + .actions,
+.muted + .actions,
+#room-error:not(:empty) {
+  margin-top: var(--space-3);
+}
+.notice h1 {
+  margin: 0 0 var(--space-2);
+}
+#status-region:not(:empty) {
+  margin-bottom: var(--space-3);
+}
+#status-region:focus {
+  outline-offset: 4px;
 }
 
 .actions {

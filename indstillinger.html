@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indstillinger · Lokalebooking</title>
+  <meta name="description" content="Find og book ledige lokaler på EK Firskovvej.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="settings">
+  <a class="skip-link" href="#indhold">Spring til indhold</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">Lokalebooking · EK Firskovvej</a>
+    <nav class="site-nav" aria-label="Hovedmenu">
+      <ul>
+        <li><a href="index.html">Find lokale</a></li>
+        <li><a href="mine-bookinger.html">Mine bookinger</a></li>
+        <li><a href="indstillinger.html" aria-current="page">Indstillinger</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="indhold">
+    <!-- Statusbeskeder læses op af skærmlæsere uden at flytte fokus -->
+    <div id="status-region" role="status" aria-live="polite"></div>
+
+    <h1>Indstillinger</h1>
+
+    <h2>Påmindelser</h2>
+    <label class="check"><input type="checkbox" id="paamindelser"> Send mig en påmindelse 15 minutter før en booking</label>
+    <p class="muted">Påmindelsen spørger, om du stadig skal bruge lokalet. Svarer du ikke, sker der ingenting.</p>
+
+    <h2>Din bookinghistorik</h2>
+    <p>Vi gemmer dine tidligere bookinger i 30 dage, så du kan se, hvilke lokaler du har brugt. Derefter slettes de automatisk.</p>
+    <button class="btn btn-secondary" type="button" id="slet-historik">Slet min historik nu</button>
+
+    <h2>Det gemmer vi ikke</h2>
+    <ul class="plain-list">
+      <li>Hvor du er (ingen lokation eller GPS)</li>
+      <li>Hvad du gør på siden (ingen tracking eller cookies)</li>
+      <li>Om du mødte op (vi registrerer ikke fremmøde)</li>
+    </ul>
+    <p class="muted">Statistik om brugen af lokaler gemmes pr. lokale, aldrig pr. person.</p>
+
+  </main>
+
+  <footer class="site-footer muted">
+    <p>Eksamensprototype · Ingen tracking eller cookies · <a href="admin/index.html">Skift til administrator (Mark)</a> · <a href="komponenter.html">Komponenter</a> · <a href="index.html?nulstil">Nulstil demo</a></p>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>

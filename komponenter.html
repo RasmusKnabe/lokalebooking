@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lokalebooking · EK Firskovvej</title>
+  <meta name="description" content="Find og book ledige lokaler på EK Firskovvej.">
+  <!-- Tomt favicon direkte i HTML: undgår en ekstra request og en 404-fejl -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#indhold">Spring til indhold</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">Lokalebooking · EK Firskovvej</a>
+  </header>
+
+  <main id="indhold">
+    <!--
+      Grundlag: komponenter og farver.
+      Skærmene bygges ud fra kort 2's wireframes, når IA'en er låst.
+    -->
+    <h1>Komponenter</h1>
+    <p class="muted">Arbejdsside til at tjekke farver, kontrast og komponenter i lyst og mørkt tema.</p>
+
+    <h2>Knapper</h2>
+    <p>
+      <button class="btn btn-primary" type="button">Book lokale</button>
+      <button class="btn btn-secondary" type="button">Frigiv lokale</button>
+    </p>
+
+    <h2>Status</h2>
+    <p>
+      <span class="status status-free"><span aria-hidden="true">✓</span> Ledig</span>
+      &nbsp;·&nbsp;
+      <span class="status status-busy"><span aria-hidden="true">✕</span> Optaget</span>
+    </p>
+
+    <h2>Ledige tider som liste</h2>
+    <ul class="room-list">
+      <li class="room">
+        <h3>Lokale 2.14</h3>
+        <p class="room-meta">2. sal · 6 pladser · stille · trinfri adgang</p>
+        <p><span class="status status-free"><span aria-hidden="true">✓</span> Ledig 10:00–12:00</span></p>
+        <p><button class="btn btn-primary" type="button">Book 2.14 kl. 10:00–12:00</button></p>
+      </li>
+      <li class="room">
+        <h3>Lokale 1.05</h3>
+        <p class="room-meta">Stueetage · 8 pladser · trinfri adgang</p>
+        <p><span class="status status-free"><span aria-hidden="true">✓</span> Ledig 13:00–15:00</span></p>
+        <p><button class="btn btn-primary" type="button">Book 1.05 kl. 13:00–15:00</button></p>
+      </li>
+    </ul>
+
+    <h2>Formularfelt</h2>
+    <div class="field">
+      <label for="dato">Dato</label>
+      <input id="dato" type="date">
+    </div>
+
+    <h2>Frigiv lokale (dialog)</h2>
+    <p class="muted">Prøv med tastaturet: Tab til knappen, Enter åbner, Esc lukker og beholder bookingen.</p>
+    <div class="room">
+      <h3>Lokale 2.14</h3>
+      <p class="room-meta">Tirsdag 9. december · 10:00–12:00 · 2. sal</p>
+      <p>
+        <button class="btn btn-secondary" type="button"
+                data-release data-room="2.14" data-time="tirsdag 9. december · 10:00–12:00">
+          Frigiv lokale<span class="visually-hidden"> 2.14 tirsdag kl. 10:00</span>
+        </button>
+      </p>
+    </div>
+
+    <!-- Statusbeskeder læses op af skærmlæsere uden at flytte fokus -->
+    <div id="status-region" role="status" aria-live="polite"></div>
+
+    <h2>Beskeder</h2>
+    <div class="notice notice-success">
+      <h3>Lokalet er booket</h3>
+      <p>Lokale 2.14 · tirsdag 9. december · 10:00–12:00<br>2. sal, opgang B · 6 pladser · stille lokale · trinfri adgang</p>
+      <p>Husk at slukke lyset og lukke vinduet, når I går.</p>
+    </div>
+
+    <div class="notice" style="margin-top: 1rem">
+      <h3>Skal du stadig bruge lokale 2.14?</h3>
+      <p>I dag kl. 10:00–12:00 · 2. sal</p>
+      <div class="actions">
+        <button class="btn btn-primary" type="button">Ja, jeg kommer</button>
+        <button class="btn btn-secondary" type="button" data-release data-room="2.14" data-time="i dag · 10:00–12:00">Frigiv lokale</button>
+      </div>
+    </div>
+
+    <h2>Fejlbeskeder</h2>
+    <div class="notice notice-error">
+      <h3>Ingen ledige lokaler tirsdag kl. 10:00–12:00</h3>
+      <p>Der er ledige lokaler tirsdag 12:00–14:00 (3 lokaler) og onsdag 10:00–12:00 (5 lokaler).</p>
+      <button class="btn btn-secondary" type="button">Ret tid eller filtre</button>
+    </div>
+
+    <div class="notice notice-error" style="margin-top: 1rem">
+      <h3>Lokale 2.14 blev netop booket af en anden</h3>
+      <p>Din booking er ikke gennemført. Lokale 2.16 og 1.05 er stadig ledige kl. 10:00–12:00.</p>
+      <button class="btn btn-secondary" type="button">Se ledige lokaler</button>
+    </div>
+
+    <div class="notice notice-error" style="margin-top: 1rem">
+      <h3>Vi kan ikke hente ledige lokaler lige nu</h3>
+      <p>Det skyldes en fejl hos os, ikke noget du har gjort. Dine søgekriterier er gemt.</p>
+      <p class="muted">Sidst opdateret: i dag kl. 09:42</p>
+      <button class="btn btn-secondary" type="button">Prøv igen</button>
+    </div>
+  </main>
+
+  <!-- Frigiv-dialog (P4): neutral tekst, knapper der siger hvad der sker -->
+  <dialog id="release-dialog" aria-labelledby="release-title" aria-describedby="release-desc">
+    <h2 id="release-title">Frigiv lokale</h2>
+    <p id="release-desc">
+      <span id="release-time"></span><br>
+      Lokalet bliver ledigt, så andre kan booke det.
+    </p>
+    <form method="dialog" class="actions">
+      <button class="btn btn-primary" value="release">Frigiv lokale</button>
+      <button class="btn btn-secondary" value="keep" autofocus>Behold booking</button>
+    </form>
+  </dialog>
+
+  <footer class="site-footer muted">
+    <p>Eksamensprototype · UX 2. semester · Ingen tracking eller cookies.</p>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>

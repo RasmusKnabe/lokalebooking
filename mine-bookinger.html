@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mine bookinger · Lokalebooking</title>
+  <meta name="description" content="Find og book ledige lokaler på EK Firskovvej.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="mine">
+  <a class="skip-link" href="#indhold">Spring til indhold</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">Lokalebooking · EK Firskovvej</a>
+    <nav class="site-nav" aria-label="Hovedmenu">
+      <ul>
+        <li><a href="index.html">Find lokale</a></li>
+        <li><a href="mine-bookinger.html" aria-current="page">Mine bookinger</a></li>
+        <li><a href="indstillinger.html">Indstillinger</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="indhold">
+    <!-- Statusbeskeder læses op af skærmlæsere uden at flytte fokus -->
+    <div id="status-region" role="status" aria-live="polite"></div>
+
+    <h1>Mine bookinger</h1>
+    <div id="reminder"></div>
+
+    <h2>Kommende</h2>
+    <div id="upcoming"></div>
+
+    <h2>Tidligere</h2>
+    <div id="past"></div>
+    <p class="muted">Vi gemmer din historik i 30 dage. Du kan slette den under <a href="indstillinger.html">Indstillinger</a>.</p>
+
+  </main>
+
+  <!-- Frigiv-dialog (P4): neutral tekst, knapper der siger hvad der sker. Esc beholder bookingen. -->
+  <dialog id="release-dialog" aria-labelledby="release-title" aria-describedby="release-desc">
+    <h2 id="release-title">Frigiv lokale</h2>
+    <p id="release-desc">
+      <span id="release-time"></span><br>
+      Lokalet bliver ledigt, så andre kan booke det.
+    </p>
+    <form method="dialog" class="actions">
+      <button class="btn btn-primary" value="release">Frigiv lokale</button>
+      <button class="btn btn-secondary" value="keep" autofocus>Behold booking</button>
+    </form>
+  </dialog>
+
+  <footer class="site-footer muted">
+    <p>Eksamensprototype · Ingen tracking eller cookies · <a href="admin/index.html">Skift til administrator (Mark)</a> · <a href="komponenter.html">Komponenter</a> · <a href="index.html?nulstil">Nulstil demo</a></p>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
