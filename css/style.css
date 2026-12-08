@@ -1,0 +1,217 @@
+/*
+  Lokalebooking EK Firskovvej: grundlæggende stilark
+  Bæredygtige valg (se Sustainable UX Canvas):
+  - Systemfonte: ingen download af webfonte
+  - Ingen billeder; ikoner er tekst/inline SVG
+  - Lyst og mørkt tema efter brugerens systemindstilling
+  Alle farvepar er tjekket mod WCAG AA (tekst ≥ 4,5:1, kanter ≥ 3:1) i begge temaer.
+*/
+
+:root {
+  color-scheme: light dark;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Lyst tema */
+  --bg: #ffffff;
+  --surface: #f5f5f3;
+  --text: #1a1a1a;
+  --muted: #555555;
+  --border: #767676;
+  --primary: #1f5fad;
+  --on-primary: #ffffff;
+  --free: #1e7b34;
+  --busy: #b3261e;
+  --focus: #1f5fad;
+
+  --radius: 8px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --surface: #1e1e1e;
+    --text: #ededed;
+    --muted: #b0b0b0;
+    --border: #8a8a8a;
+    --primary: #8ab4f8;
+    --on-primary: #121212;
+    --free: #7dd69b;
+    --busy: #f2b8b5;
+    --focus: #8ab4f8;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Synligt fokus til tastaturbrugere (WCAG 2.4.7) */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Spring-til-indhold-link til tastatur og skærmlæser */
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -3rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--radius);
+}
+.skip-link:focus {
+  top: var(--space-3);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Layout */
+.site-header,
+main,
+.site-footer {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-3);
+}
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header a {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Knapper: én primær handling pr. skærm */
+.btn {
+  display: inline-block;
+  min-height: 44px; /* stort nok klikområde */
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  border: 2px solid var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--primary);
+}
+
+/* Formularer */
+.field {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+.field input,
+.field select {
+  min-height: 44px;
+  padding: var(--space-2);
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Status vises med tekst + ikon + farve, aldrig kun farve (WCAG 1.4.1) */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+.status-free {
+  color: var(--free);
+}
+.status-busy {
+  color: var(--busy);
+}
+
+/* Ledige tider som liste, ikke som farvekodet kalendergitter */
+.room-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.room {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.room h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.room-meta {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Beskeder (fejl, bekræftelse) */
+.notice {
+  padding: var(--space-3);
+  border-left: 4px solid var(--primary);
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

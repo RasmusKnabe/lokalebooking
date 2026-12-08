@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lokalebooking · EK Firskovvej</title>
+  <meta name="description" content="Find og book ledige lokaler på EK Firskovvej.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#indhold">Spring til indhold</a>
+
+  <header class="site-header">
+    <a href="index.html">Lokalebooking · EK Firskovvej</a>
+  </header>
+
+  <main id="indhold">
+    <!--
+      Grundlag: komponenter og farver.
+      Skærmene bygges ud fra kort 2's wireframes, når IA'en er låst.
+    -->
+    <h1>Komponenter</h1>
+    <p class="muted">Arbejdsside til at tjekke farver, kontrast og komponenter i lyst og mørkt tema.</p>
+
+    <h2>Knapper</h2>
+    <p>
+      <button class="btn btn-primary" type="button">Book lokale</button>
+      <button class="btn btn-secondary" type="button">Frigiv lokale</button>
+    </p>
+
+    <h2>Status</h2>
+    <p>
+      <span class="status status-free"><span aria-hidden="true">✓</span> Ledig</span>
+      &nbsp;·&nbsp;
+      <span class="status status-busy"><span aria-hidden="true">✕</span> Optaget</span>
+    </p>
+
+    <h2>Ledige tider som liste</h2>
+    <ul class="room-list">
+      <li class="room">
+        <h3>Lokale 2.14</h3>
+        <p class="room-meta">2. sal · 6 pladser · stille · trinfri adgang</p>
+        <p><span class="status status-free"><span aria-hidden="true">✓</span> Ledig 10:00–12:00</span></p>
+        <p><button class="btn btn-primary" type="button">Book 2.14 kl. 10:00–12:00</button></p>
+      </li>
+      <li class="room">
+        <h3>Lokale 1.05</h3>
+        <p class="room-meta">Stueetage · 8 pladser · trinfri adgang</p>
+        <p><span class="status status-free"><span aria-hidden="true">✓</span> Ledig 13:00–15:00</span></p>
+        <p><button class="btn btn-primary" type="button">Book 1.05 kl. 13:00–15:00</button></p>
+      </li>
+    </ul>
+
+    <h2>Formularfelt</h2>
+    <div class="field">
+      <label for="dato">Dato</label>
+      <input id="dato" type="date">
+    </div>
+
+    <h2>Besked</h2>
+    <p class="notice" role="status">Lokale 2.14 er frigivet og kan nu bookes af andre.</p>
+  </main>
+
+  <footer class="site-footer muted">
+    <p>Eksamensprototype · UX 2. semester · Ingen tracking eller cookies.</p>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
