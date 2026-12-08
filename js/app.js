@@ -115,7 +115,7 @@ function seed() {
   return [
     { id: "b1", rum: "2.14", dato: today(), fra: start, til: start + 120, status: "aktiv" },
     // b5 er Mias booking i Marks konflikt 1 (skemaændring i lokale 2.14)
-    { id: "b5", rum: "2.14", dato: addDays(1), fra: 600, til: 720, status: "aktiv" },
+    { id: "b5", rum: "2.14", dato: addDays(1), fra: 600, til: 720, personer: 4, status: "aktiv" },
     { id: "b2", rum: "1.05", dato: addDays(2), fra: 780, til: 900, status: "aktiv" },
     { id: "b3", rum: "2.16", dato: addDays(-5), fra: 600, til: 720, status: "aktiv" },
     { id: "b4", rum: "0.12", dato: addDays(-12), fra: 840, til: 960, status: "frigivet" },
@@ -329,7 +329,7 @@ function initRoom() {
     return;
   }
 
-  const booking = { rum: r.id, dato: s.dato, fra: s.fra * 60, til: s.til * 60 };
+  const booking = { rum: r.id, dato: s.dato, fra: s.fra * 60, til: s.til * 60, personer: s.personer };
   document.title = `Lokale ${r.id} · Lokalebooking`;
   main.innerHTML = `
     <h1>Lokale ${r.id}</h1>
@@ -412,6 +412,18 @@ function initConfirmed() {
 
 /* ---------- Side: Mine bookinger (mine-bookinger.html, P2 + P3) ---------- */
 
+// Det, der er dårligere i det nye lokale end i det gamle, så Mia kan tage stilling med det samme
+function worseThan(nytId, gammeltId, personer) {
+  const n = room(nytId), o = room(gammeltId);
+  if (!n || !o) return [];
+  return [
+    personer && n.pladser < personer && `kun ${n.pladser} pladser (du har booket til op til ${personer})`,
+    o.stille && !n.stille && `ikke et stille lokale (${o.id} var stille)`,
+    o.skaerm && !n.skaerm && `ingen skærm (${o.id} havde skærm)`,
+    o.trinfri && !n.trinfri && `kun trapper (${o.id} havde trinfri adgang)`,
+  ].filter(Boolean);
+}
+
 const unread = (b) => (b.besked && !b.set ? 1 : 0);
 
 function initMine() {
@@ -425,7 +437,7 @@ function initMine() {
     // P3: påmindelsen vises i selve bookingkortet, når bookingen starter inden for 30 minutter
     const remind = store.settings().paamindelser;
     const isSoon = (b) => remind && b.dato === today() && b.fra - nowMin() <= 30 && !b.svaret;
-    const seenButton = (b) => `<button class="btn btn-secondary" type="button" data-seen="${esc(b.id)}">OK</button>`;
+    const seenButton = (b, label = "OK") => `<button class="btn btn-secondary" type="button" data-seen="${esc(b.id)}">${label}</button>`;
 
     const card = (b) => {
       // Besked fra administrationen: bookingen kunne ikke flyttes
@@ -448,10 +460,15 @@ function initMine() {
           <li class="room room-changed">
             <p class="tag"><span aria-hidden="true">✉</span> Ny besked fra administrationen</p>
             <h3>Din booking er flyttet til lokale ${esc(b.rum)}</h3>
-            <p class="room-meta">${esc(fmtWhen(b))} · ${esc(room(b.rum).placering)}</p>
-            <p>Den var booket i lokale ${esc(b.flyttetFra)}. ${esc(b.besked)}</p>
+            <p class="room-meta">${esc(fmtWhen(b))}</p>
+            <p>${esc(features(room(b.rum)))}<br>${esc(room(b.rum).placering)}</p>
+            ${(() => {
+              const w = worseThan(b.rum, b.flyttetFra, b.personer);
+              return w.length ? `<p><strong>Bemærk:</strong> ${esc(w.join(", "))}.</p>` : "";
+            })()}
+            <p class="muted">Den var booket i lokale ${esc(b.flyttetFra)}. ${esc(b.besked)}</p>
             <div class="actions">
-              ${seenButton(b)}
+              ${seenButton(b, `Behold lokale ${esc(b.rum)}`)}
               <a class="btn btn-secondary" href="index.html?${searchQuery({ dato: b.dato, fra: Math.floor(b.fra / 60), til: Math.ceil(b.til / 60), personer: 4 })}">Find et andet lokale</a>
             </div>
           </li>`;
@@ -496,9 +513,11 @@ function initMine() {
       render();
       announce(`<p>Tak. Lokale ${esc(b.rum)} er stadig booket til dig.</p>`, true);
     } else if (seen) {
-      store.update(seen.dataset.seen, { set: true });
+      const b = store.update(seen.dataset.seen, { set: true });
       render();
-      announce("<p>Beskeden er markeret som læst.</p>", true);
+      announce(b.status === "aktiv"
+        ? `<p>Lokale ${esc(b.rum)} er booket til dig.</p>`
+        : "<p>Beskeden er markeret som læst.</p>", true);
     }
   });
 }
@@ -528,7 +547,7 @@ function notifyAffected(c, nytRum) {
   let b = list.find((x) => x.rum === c.rum && x.dato === dato && x.fra === c.fra);
   if (b && b.status !== "aktiv") return; // allerede frigivet: ingen besked nødvendig
   if (!b) {
-    b = { id: "b" + Date.now(), rum: c.rum, dato, fra: c.fra, til: c.til, status: "aktiv" };
+    b = { id: "b" + Date.now(), rum: c.rum, dato, fra: c.fra, til: c.til, personer: 4, status: "aktiv" };
     list.push(b);
   }
   Object.assign(b, nytRum ? { rum: nytRum, flyttetFra: c.rum } : { status: "annulleret" }, { besked: c.besked, set: false });
