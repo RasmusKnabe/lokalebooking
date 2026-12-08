@@ -13,7 +13,7 @@
 
   <header class="site-header-bar">
     <div class="site-header">
-    <a class="brand" href="index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="15" cy="12" r="1"/></svg>Lokalebooking · EK Firskovvej</a>
+    <a class="brand" href="index.html">Lokalebooking · EK Firskovvej</a>
     <nav class="site-nav" aria-label="Hovedmenu">
       <ul>
         <li><a href="index.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="nav-label">Find lokale</span></a></li>
@@ -29,7 +29,7 @@
     <div id="status-region" role="status" aria-live="polite"></div>
 
     <h1>Find et lokale</h1>
-    <form id="search" class="panel" action="index.html" method="get">
+    <form id="search" action="index.html" method="get">
       <div class="field">
         <label for="dato">Dato</label>
         <input id="dato" name="dato" type="date" required>
@@ -79,9 +79,11 @@
       </div>
       <fieldset>
         <legend>Behov <span class="muted">(valgfrit)</span></legend>
+        <div class="check-group">
         <label class="check"><input type="checkbox" name="stille" value="1"> Stille lokale</label>
         <label class="check"><input type="checkbox" name="skaerm" value="1"> Skærm</label>
         <label class="check"><input type="checkbox" name="trinfri" value="1"> Trinfri adgang</label>
+        </div>
       </fieldset>
       <button class="btn btn-primary" type="submit">Søg ledige lokaler</button>
     </form>

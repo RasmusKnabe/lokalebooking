@@ -66,7 +66,9 @@ const validIso = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "") && !isNaN(new Date(d
 
 const dateFmt = new Intl.DateTimeFormat("da-DK", { weekday: "long", day: "numeric", month: "long" });
 const fmtDate = (iso) => (iso === today() ? "i dag, " : "") + dateFmt.format(new Date(iso + "T00:00"));
-const fmtWhen = (b) => `${cap(fmtDate(b.dato))} · ${hm(b.fra)}–${hm(b.til)}`;
+// \u2060 (ordsammenbinder) om tankestregen: et tidsrum som 10:00–12:00 knækker aldrig over to linjer
+const span = (fra, til) => `${hm(fra)}\u2060–\u2060${hm(til)}`;
+const fmtWhen = (b) => `${cap(fmtDate(b.dato))} · ${span(b.fra, b.til)}`;
 
 function features(r) {
   return [r.etage, `${r.pladser} pladser`, r.stille && "stille", r.skaerm && "skærm", r.trinfri ? "trinfri adgang" : "kun trapper"]
@@ -313,7 +315,7 @@ function initFind() {
       <h2>Ingen ledige lokaler ${esc(when)}</h2>
       ${alternatives.length
         ? `<p>Der er ledige lokaler på disse tidspunkter:</p><ul>${alternatives.map((x) =>
-            `<li><a href="index.html?${searchQuery({ ...s, fra: x.a, til: x.b })}">Kl. ${hm(x.a * 60)}–${hm(x.b * 60)}: ${x.n} ${x.n === 1 ? "lokale" : "lokaler"}</a></li>`).join("")}</ul>`
+            `<li><a href="index.html?${searchQuery({ ...s, fra: x.a, til: x.b })}">Kl. ${span(x.a * 60, x.b * 60)}: ${x.n} ${x.n === 1 ? "lokale" : "lokaler"}</a></li>`).join("")}</ul>`
         : `<p>Prøv en anden dag, eller fjern nogle af dine behov.</p>`}
       <p><a href="#dato">Ret din søgning</a></p></div>`;
     focusHeading($("h2", out));
@@ -324,10 +326,12 @@ function initFind() {
   out.innerHTML = `<h2>${rooms.length} ${rooms.length === 1 ? "ledigt lokale" : "ledige lokaler"}</h2>
     <p class="muted">${esc(cap(when))}</p>
     <ul class="room-list">${rooms.map((r) => `
-      <li class="room room-link">
-        <h3><a href="${esc(roomUrl(r, s))}">Lokale ${r.id}</a></h3>
-        <p class="room-meta">${esc(features(r))}</p>
-        <p class="status status-free"><span aria-hidden="true">✓</span> Ledig ${hm(s.fra * 60)}–${hm(s.til * 60)}</p>
+      <li class="room room-sign room-link">
+        <h3><a href="${esc(roomUrl(r, s))}">Lokale <span class="room-no">${r.id}</span></a></h3>
+        <div class="room-info">
+          <p class="room-meta">${esc(features(r))}</p>
+          <p class="status status-free"><span aria-hidden="true">✓</span> Ledig ${span(s.fra * 60, s.til * 60)}</p>
+        </div>
       </li>`).join("")}
     </ul>`;
   focusHeading($("h2", out));
@@ -464,7 +468,7 @@ function initMine() {
       if (b.status === "annulleret") {
         return `
           <li class="room room-changed">
-            <p class="tag"><span aria-hidden="true">✉</span> Ny besked fra administrationen</p>
+            <p class="tag"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 7 9-7"/></svg> Ny besked fra administrationen</p>
             <h3>Lokale ${esc(b.rum)} kan ikke bruges</h3>
             <p class="room-meta">${esc(fmtWhen(b))}</p>
             <p><strong>Besked fra administrationen:</strong> ${esc(b.besked)} Vi fandt ikke et andet ledigt lokale, der passer.</p>
@@ -478,7 +482,7 @@ function initMine() {
       if (b.besked && !b.set) {
         return `
           <li class="room room-changed">
-            <p class="tag"><span aria-hidden="true">✉</span> Ny besked fra administrationen</p>
+            <p class="tag"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 7 9-7"/></svg> Ny besked fra administrationen</p>
             <h3>Din booking er flyttet til lokale ${esc(b.rum)}</h3>
             <p class="room-meta">${esc(fmtWhen(b))}</p>
             <p>${esc(features(room(b.rum)))}<br>${esc(room(b.rum).placering)}</p>
@@ -496,10 +500,14 @@ function initMine() {
       const soon = isSoon(b);
       const min = b.fra - nowMin();
       return `
-          <li class="room${soon ? " room-soon" : ""}">
-            <h3>Lokale ${esc(b.rum)}</h3>
-            <p class="room-meta">${esc(fmtWhen(b))} · ${esc(room(b.rum).placering)}</p>
-            ${b.flyttetFra ? `<p class="muted">Flyttet fra lokale ${esc(b.flyttetFra)} af administrationen</p>` : ""}
+          <li class="room room-sign${soon ? " room-soon" : ""}">
+            <h3>Lokale <span class="room-no">${esc(b.rum)}</span></h3>
+            <div class="room-info">
+              <p class="room-meta">${esc(cap(fmtDate(b.dato)))}</p>
+              <p class="room-time">${span(b.fra, b.til)}</p>
+              <p class="room-meta">${esc(room(b.rum).placering)}</p>
+              ${b.flyttetFra ? `<p class="room-meta">Flyttet fra lokale ${esc(b.flyttetFra)} af administrationen</p>` : ""}
+            </div>
             ${soon ? `<p><strong>${min > 0 ? `Starter om ${min} min.` : "Er startet."} Skal du stadig bruge lokalet?</strong></p>` : ""}
             <div class="actions">
               ${soon ? `<button class="btn btn-primary" type="button" data-keep="${esc(b.id)}">Ja, jeg kommer</button>` : ""}
@@ -610,11 +618,11 @@ function initConflict() {
     <form id="conflict-form">
       <fieldset>
         <legend>Vælg et andet lokale</legend>
-        ${c.alternativer.map((a, i) => `
+        <div class="check-group">${c.alternativer.map((a, i) => `
           <label class="check">
             <input type="radio" name="rum" value="${esc(a.rum)}"${i === 0 ? " checked" : ""}>
             <span><strong>Lokale ${esc(a.rum)}</strong> · ${esc(a.note)}</span>
-          </label>`).join("")}
+          </label>`).join("")}</div>
       </fieldset>
       <details>
         <summary>Se beskeden, der sendes til den berørte</summary>
