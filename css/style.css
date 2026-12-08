@@ -209,6 +209,46 @@ h2 {
   border-radius: var(--radius);
 }
 
+.notice h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.05rem;
+}
+.notice p {
+  margin: 0 0 var(--space-2);
+}
+.notice p:last-child {
+  margin-bottom: 0;
+}
+.notice-error {
+  border-left-color: var(--busy);
+}
+.notice-success {
+  border-left-color: var(--free);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Dialog: native <dialog> giver fokusfælde, Esc og ::backdrop gratis */
+dialog {
+  max-width: 28rem;
+  width: calc(100% - 2rem);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+dialog h2 {
+  margin-top: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
