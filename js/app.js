@@ -241,7 +241,7 @@ function updateBadge() {
   const link = $('.site-nav a[href="mine-bookinger.html"]');
   if (!link) return;
   const n = store.get().filter((b) => b.besked && !b.set).length;
-  link.textContent = n ? `Mine bookinger (${n} ny besked)` : "Mine bookinger";
+  link.innerHTML = n ? `Mine bookinger <span class="badge">${n} ny besked</span>` : "Mine bookinger";
 }
 
 /* ---------- Side: Find et lokale (index.html) ---------- */
@@ -412,11 +412,14 @@ function initConfirmed() {
 
 /* ---------- Side: Mine bookinger (mine-bookinger.html, P2 + P3) ---------- */
 
+const unread = (b) => (b.besked && !b.set ? 1 : 0);
+
 function initMine() {
   const render = () => {
     const all = store.get();
     // Kommende: aktive bookinger + aflyste bookinger, hvis beskeden endnu ikke er læst
-    const upcoming = all.filter((b) => !isPast(b) && (b.status === "aktiv" || (b.status === "annulleret" && !b.set))).sort(byTime);
+    const upcoming = all.filter((b) => !isPast(b) && (b.status === "aktiv" || (b.status === "annulleret" && !b.set)))
+      .sort((a, b) => unread(b) - unread(a) || byTime(a, b)); // ulæste beskeder øverst
     const past = all.filter((b) => !upcoming.includes(b) && (isPast(b) || b.status !== "aktiv") && b.dato >= addDays(-30)).sort(byTime).reverse();
 
     // P3: påmindelsen vises i selve bookingkortet, når bookingen starter inden for 30 minutter
@@ -429,6 +432,7 @@ function initMine() {
       if (b.status === "annulleret") {
         return `
           <li class="room room-changed">
+            <p class="tag"><span aria-hidden="true">✉</span> Ny besked fra administrationen</p>
             <h3>Lokale ${esc(b.rum)} kan ikke bruges</h3>
             <p class="room-meta">${esc(fmtWhen(b))}</p>
             <p><strong>Besked fra administrationen:</strong> ${esc(b.besked)} Vi fandt ikke et andet ledigt lokale, der passer.</p>
@@ -442,9 +446,10 @@ function initMine() {
       if (b.besked && !b.set) {
         return `
           <li class="room room-changed">
-            <h3>Lokale ${esc(b.rum)}</h3>
+            <p class="tag"><span aria-hidden="true">✉</span> Ny besked fra administrationen</p>
+            <h3>Din booking er flyttet til lokale ${esc(b.rum)}</h3>
             <p class="room-meta">${esc(fmtWhen(b))} · ${esc(room(b.rum).placering)}</p>
-            <p><strong>Din booking er flyttet fra lokale ${esc(b.flyttetFra)}.</strong> ${esc(b.besked)}</p>
+            <p>Den var booket i lokale ${esc(b.flyttetFra)}. ${esc(b.besked)}</p>
             <div class="actions">
               ${seenButton(b)}
               <a class="btn btn-secondary" href="index.html?${searchQuery({ dato: b.dato, fra: Math.floor(b.fra / 60), til: Math.ceil(b.til / 60), personer: 4 })}">Find et andet lokale</a>

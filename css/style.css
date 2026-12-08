@@ -271,9 +271,29 @@ legend {
   color: var(--muted);
 }
 /* Booking, der starter snart: påmindelsen står i selve kortet (P3) */
-.room-soon,
-.room-changed {
+.room-soon {
   border-left: 4px solid var(--primary);
+}
+/* Besked fra administrationen: skal kunne ses med det samme (mærkat + kraftig ramme, ikke kun farve) */
+.room-changed {
+  border: 2px solid var(--primary);
+  border-left-width: 8px;
+  background: var(--bg);
+}
+.tag,
+.badge {
+  display: inline-block;
+  justify-self: start;
+  padding: 0.125rem var(--space-2);
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.badge {
+  margin-left: var(--space-1);
+  text-decoration: none;
 }
 /* Hele kortet er klikbart, men linket er stadig ét fokuspunkt */
 .room-link {
