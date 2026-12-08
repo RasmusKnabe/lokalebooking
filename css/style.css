@@ -807,9 +807,20 @@ thead th { font-size: var(--size-small); line-height: 1.43; font-weight: 600; co
   gap: var(--space-2);
 }
 .brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   flex: none;
+}
+/* Højere header: plads til logoet. Menupunkterne følger højden, så stregen ved aktiv side sidder i bunden */
+.site-header {
+  min-height: 72px;
+}
+.site-header .brand {
+  font-size: 1.125rem;
+  gap: var(--space-inset);
+}
+.site-nav a {
+  min-height: 72px;
 }
 .brand-mark rect,
 .brand-mark circle {
