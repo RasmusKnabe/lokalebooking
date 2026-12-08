@@ -70,6 +70,12 @@ const fmtDate = (iso) => (iso === today() ? "i dag, " : "") + dateFmt.format(new
 const span = (fra, til) => `${hm(fra)}\u2060–\u2060${hm(til)}`;
 const fmtWhen = (b) => `${cap(fmtDate(b.dato))} · ${span(b.fra, b.til)}`;
 
+// Placering og egenskaber på én linje uden at gentage etagen: "2. sal, opgang A · 4 pladser · stille · kun trapper"
+function placeAndFeatures(r) {
+  return [r.placering, `${r.pladser} pladser`, r.stille && "stille", r.skaerm && "skærm", r.trinfri ? "trinfri adgang" : "kun trapper"]
+    .filter(Boolean).join(" · ");
+}
+
 function features(r) {
   return [r.etage, `${r.pladser} pladser`, r.stille && "stille", r.skaerm && "skærm", r.trinfri ? "trinfri adgang" : "kun trapper"]
     .filter(Boolean).join(" · ");
@@ -485,7 +491,7 @@ function initMine() {
             <p class="tag"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 7 9-7"/></svg> Ny besked fra administrationen</p>
             <h3>Din booking er flyttet til lokale ${esc(b.rum)}</h3>
             <p class="room-meta">${esc(fmtWhen(b))}</p>
-            <p>${esc(features(room(b.rum)))}<br>${esc(room(b.rum).placering)}</p>
+            <p>${esc(placeAndFeatures(room(b.rum)))}</p>
             ${(() => {
               const w = worseThan(b.rum, b.flyttetFra, b.personer);
               return w.length ? `<p><strong>Bemærk:</strong> ${esc(w.join(", "))}.</p>` : "";
