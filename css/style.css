@@ -679,6 +679,33 @@ legend { padding: 0; }
 .check-group .check { padding: 0 var(--space-inset); }
 .check-group .check + .check { border-top: 1px solid var(--line); }
 
+/* Ens højde på alle felter (48 px), også i Safari og på iPhone, hvor dato- og rullefelter ellers får deres egen højde */
+.field input,
+.field select {
+  height: 48px;
+  min-height: 48px;
+  line-height: 1.5;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+}
+/* Egen pil i rullefelter (inline SVG: ingen ekstra fil) */
+.field select {
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23262a1e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.125rem;
+}
+@media (prefers-color-scheme: dark) {
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6e8dd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+
 /* Kort */
 .room-list { gap: var(--space-2); }
 .room { gap: var(--space-inset); border-color: var(--line); border-radius: var(--radius-card); }
