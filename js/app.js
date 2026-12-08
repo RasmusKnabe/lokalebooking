@@ -130,10 +130,26 @@ if (new URLSearchParams(location.search).has("nulstil")) {
   localStorage.removeItem("lb-bookinger");
   localStorage.removeItem("lb-indstillinger");
   localStorage.removeItem("lb-konflikter");
+  localStorage.removeItem("lb-soegning");
   location.replace(location.pathname);
 }
 
 /* ---------- Søgning ---------- */
+
+// Første ledige tidsrum, man kan booke: næste hele time, ellers i morgen kl. 8
+function defaultSlot() {
+  const next = Math.ceil(nowMin() / 60);
+  if (next > 16) return { dato: addDays(1), fra: 8, til: 10 };
+  const fra = Math.max(next, 8);
+  return { dato: today(), fra, til: Math.min(fra + 2, 17) };
+}
+
+// Sidste søgning huskes kun i denne browser: antal personer og behov, ikke tid og sted
+const lastSearch = {
+  get() { try { return JSON.parse(localStorage.getItem("lb-soegning")) || {}; } catch { return {}; } },
+  save(s) { localStorage.setItem("lb-soegning", JSON.stringify({ personer: s.personer, stille: s.stille, skaerm: s.skaerm, trinfri: s.trinfri })); },
+  clear() { localStorage.removeItem("lb-soegning"); },
+};
 
 function readSearch(p) {
   const int = (k, def, min, max) => {
@@ -141,10 +157,11 @@ function readSearch(p) {
     return Number.isInteger(v) && v >= min && v <= max ? v : def;
   };
   const personer = parseInt(p.get("personer"), 10);
+  const d = defaultSlot();
   return {
-    dato: validIso(p.get("dato")) ? p.get("dato") : today(),
-    fra: int("fra", 10, 8, 16),
-    til: int("til", 12, 9, 17),
+    dato: validIso(p.get("dato")) ? p.get("dato") : d.dato,
+    fra: int("fra", d.fra, 8, 16),
+    til: int("til", d.til, 9, 17),
     personer: PERSONER.includes(personer) ? personer : 4,
     stille: p.has("stille"),
     skaerm: p.has("skaerm"),
@@ -241,14 +258,15 @@ function updateBadge() {
   const link = $('.site-nav a[href="mine-bookinger.html"]');
   if (!link) return;
   const n = store.get().filter((b) => b.besked && !b.set).length;
-  link.innerHTML = n ? `Mine bookinger <span class="badge">${n} ny besked</span>` : "Mine bookinger";
+  link.innerHTML = n ? `Mine bookinger <span class="badge">${n}<span class="visually-hidden"> ${n === 1 ? "ny besked" : "nye beskeder"}</span></span>` : "Mine bookinger";
 }
 
 /* ---------- Side: Find et lokale (index.html) ---------- */
 
 function initFind() {
   const p = new URLSearchParams(location.search);
-  const s = readSearch(p);
+  // Uden søgning i adressen: brug sidste søgnings antal personer og behov
+  const s = p.has("dato") ? readSearch(p) : { ...readSearch(p), ...lastSearch.get() };
   const form = $("#search");
   form.dato.min = today();
   form.dato.value = s.dato;
@@ -283,6 +301,7 @@ function initFind() {
     return;
   }
 
+  lastSearch.save(s);
   const rooms = freeRooms(s);
   if (!rooms.length) {
     const alternatives = SLOTS
@@ -533,7 +552,8 @@ function initSettings() {
   });
   $("#slet-historik").addEventListener("click", () => {
     store.set(store.get().filter((b) => b.status === "aktiv" && !isPast(b)));
-    announce("<p>Din bookinghistorik er slettet. Dine kommende bookinger er bevaret.</p>", true);
+    lastSearch.clear();
+    announce("<p>Din historik og din seneste søgning er slettet. Dine kommende bookinger er bevaret.</p>", true);
   });
 }
 
