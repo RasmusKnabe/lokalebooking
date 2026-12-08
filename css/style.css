@@ -801,3 +801,32 @@ thead th { font-size: var(--size-small); line-height: 1.43; font-weight: 600; co
 @media (prefers-color-scheme: dark) {
   dialog::backdrop { background: rgb(0 0 0 / 0.7); }
 }
+
+/* Logo: dør i grøn firkant (inline SVG, ingen ekstra fil) */
+.site-header .brand {
+  gap: var(--space-2);
+}
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.brand-mark rect,
+.brand-mark circle {
+  fill: var(--primary);
+}
+.brand-mark rect {
+  fill: var(--primary-fill);
+}
+.brand-mark path {
+  stroke: var(--on-primary);
+}
+.brand-mark circle {
+  fill: var(--on-primary);
+}
+.brand-sub {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
