@@ -585,9 +585,9 @@ dialog h2 {
   --text: #262a1e; /* Tekst og fokusmarkering. 14,6:1 på --surface, 13,7:1 på --page */
   --muted: #5e6353; /* Dæmpet tekst, metadata. 6,2:1 på --surface, 5,8:1 på --page */
   --primary: #4c6e1f; /* Links, kant på sekundær knap, aktiv side. 5,9:1 på --surface, 5,5:1 på --page */
-  --primary-fill: #d3e3a3; /* Flade på primær knap */
-  --primary-fill-hover: #c5d88d; /* Primær knap, hover */
-  --on-primary: #2c3d10; /* Tekst på primær knap. 8,5:1 på --primary-fill, 7,6:1 på --primary-fill-hover */
+  --primary-fill: #4c6e1f; /* Flade på primær knap: samme grøn som links og overskrifter, så den primære handling står tydeligst */
+  --primary-fill-hover: #3c5818; /* Primær knap, hover */
+  --on-primary: #ffffff; /* Tekst på primær knap. 5,9:1 på --primary-fill, 8,1:1 på --primary-fill-hover */
   --tint: #eff5dd; /* Hover på sekundær knap og rækker */
   --free: #2b6b2d; /* Ledig. 6,4:1 på --surface, 6,0:1 på --page */
   --busy: #a32d1e; /* Optaget og fejl. 7,1:1 på --surface, 6,6:1 på --page */
