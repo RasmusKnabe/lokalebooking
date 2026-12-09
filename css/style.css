@@ -841,3 +841,7 @@ thead th { font-size: var(--size-small); line-height: 1.43; font-weight: 600; co
   font-size: var(--size-small);
 }
 
+
+/* Brugertest: "Vis X ledige lokaler" scroller resultaterne op øverst på skærmen */
+#results h2, #search-error { scroll-margin-top: var(--space-3); }
+#search-error ul { margin: 0; padding-left: 1.25rem; }

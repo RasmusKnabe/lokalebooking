@@ -85,11 +85,14 @@
         <label class="check"><input type="checkbox" name="trinfri" value="1"> Trinfri adgang</label>
         </div>
       </fieldset>
+      <div id="search-error" class="notice notice-error" hidden></div>
       <button class="btn btn-primary" type="submit">Søg ledige lokaler</button>
     </form>
     <noscript><p>Prototypen kræver JavaScript for at vise ledige lokaler.</p></noscript>
 
-    <!-- Resultaterne vises på samme side som søgningen: booking på 3 skærme -->
+    <!-- Resultaterne vises på samme side og følger filtrene (brugertest 9. dec.) -->
+    <!-- Antallet læses op, når listen ændrer sig. Fokus flyttes ikke. -->
+    <p id="results-count" class="visually-hidden" aria-live="polite"></p>
     <section id="results" aria-label="Søgeresultater"></section>
 
   </main>

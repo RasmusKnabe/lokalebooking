@@ -277,6 +277,10 @@ function initFind() {
   // Uden søgning i adressen: brug sidste søgnings antal personer og behov
   const s = p.has("dato") ? readSearch(p) : { ...readSearch(p), ...lastSearch.get() };
   const form = $("#search");
+  const out = $("#results");
+  const btn = $("button[type=submit]", form);
+  const formError = $("#search-error");
+  const count = $("#results-count");
   form.dato.min = today();
   form.dato.value = s.dato;
   form.fra.value = s.fra;
@@ -286,61 +290,111 @@ function initFind() {
   form.skaerm.checked = s.skaerm;
   form.trinfri.checked = s.trinfri;
 
-  if (!p.has("dato")) return; // ingen søgning endnu
-  const out = $("#results");
-  const when = `${fmtDate(s.dato)} kl. ${hm(s.fra * 60)}–${hm(s.til * 60)}`;
-
-  const errors = validate(s);
-  if (errors.length) {
-    errors.forEach((e) => form[e.field].setAttribute("aria-invalid", "true"));
-    out.innerHTML = `<div class="notice notice-error"><h2>Tjek din søgning</h2><ul>${errors
-      .map((e) => `<li><a href="#${e.field}">${e.msg}</a></li>`).join("")}</ul></div>`;
-    focusHeading($("h2", out));
-    return;
-  }
-
   // Demo af edge casen "data midlertidigt utilgængelige": tilføj &fejl=data
-  if (p.get("fejl") === "data") {
-    out.innerHTML = `<div class="notice notice-error">
-      <h2>Vi kan ikke hente ledige lokaler lige nu</h2>
-      <p>Det skyldes en fejl hos os, ikke noget du har gjort. Dine søgekriterier er gemt.</p>
-      <p class="muted">Sidst opdateret: i dag kl. ${hm(Math.max(nowMin() - 7, 0))}</p>
-      <p><a class="btn btn-secondary" href="index.html?${searchQuery(s)}">Prøv igen</a></p></div>`;
-    focusHeading($("h2", out));
-    return;
+  let dataError = p.get("fejl") === "data";
+  let valid = true;
+
+  // Brugertest: listen skal følge filtrene. Resultaterne tegnes ved hver ændring,
+  // og knappen viser antallet. Returnerer den tekst, skærmlæsere skal høre.
+  function render(s) {
+    form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+    const when = `${fmtDate(s.dato)} kl. ${hm(s.fra * 60)}–${hm(s.til * 60)}`;
+
+    const errors = validate(s);
+    valid = !errors.length;
+    formError.hidden = valid;
+    if (!valid) {
+      errors.forEach((e) => form[e.field].setAttribute("aria-invalid", "true"));
+      formError.innerHTML = `<ul>${errors.map((e) => `<li>${e.msg}</li>`).join("")}</ul>`;
+      out.innerHTML = "";
+      btn.textContent = "Tjek din søgning";
+      document.title = "Find et lokale · Lokalebooking";
+      return `Tjek din søgning. ${errors.map((e) => e.msg).join(" ")}`;
+    }
+
+    if (dataError) {
+      out.innerHTML = `<div class="notice notice-error">
+        <h2>Vi kan ikke hente ledige lokaler lige nu</h2>
+        <p>Det skyldes en fejl hos os, ikke noget du har gjort. Dine søgekriterier er gemt.</p>
+        <p class="muted">Sidst opdateret: i dag kl. ${hm(Math.max(nowMin() - 7, 0))}</p>
+        <p><a class="btn btn-secondary" href="index.html?${searchQuery(s)}">Prøv igen</a></p></div>`;
+      btn.textContent = "Søg ledige lokaler";
+      return "Vi kan ikke hente ledige lokaler lige nu.";
+    }
+
+    lastSearch.save(s);
+    const rooms = freeRooms(s);
+    if (!rooms.length) {
+      const alternatives = SLOTS
+        .filter(([a, b]) => (a !== s.fra || b !== s.til) && !(s.dato === today() && b * 60 <= nowMin()))
+        .map(([a, b]) => ({ a, b, n: freeRooms({ ...s, fra: a, til: b }).length }))
+        .filter((x) => x.n > 0);
+      out.innerHTML = `<div class="notice notice-error">
+        <h2>Ingen ledige lokaler ${esc(when)}</h2>
+        ${alternatives.length
+          ? `<p>Der er ledige lokaler på disse tidspunkter:</p><ul>${alternatives.map((x) =>
+              `<li><a href="index.html?${searchQuery({ ...s, fra: x.a, til: x.b })}">Kl. ${span(x.a * 60, x.b * 60)}: ${x.n} ${x.n === 1 ? "lokale" : "lokaler"}</a></li>`).join("")}</ul>`
+          : `<p>Prøv en anden dag, eller fjern nogle af dine behov.</p>`}
+        <p><a href="#dato">Ret din søgning</a></p></div>`;
+      btn.textContent = alternatives.length ? "Ingen ledige: se andre tider" : "Ingen ledige lokaler";
+      document.title = "Ingen ledige lokaler · Lokalebooking";
+      return `Ingen ledige lokaler ${when}.`;
+    }
+
+    const label = `${rooms.length} ${rooms.length === 1 ? "ledigt lokale" : "ledige lokaler"}`;
+    document.title = `${label} · Lokalebooking`;
+    out.innerHTML = `<h2>${label}</h2>
+      <p class="muted">${esc(cap(when))}</p>
+      <ul class="room-list">${rooms.map((r) => `
+        <li class="room room-sign room-link">
+          <h3><a href="${esc(roomUrl(r, s))}">Lokale <span class="room-no">${r.id}</span></a></h3>
+          <div class="room-info">
+            <p class="room-meta">${esc(features(r))}</p>
+            <p class="status status-free"><span aria-hidden="true">✓</span> Ledig ${span(s.fra * 60, s.til * 60)}</p>
+          </div>
+        </li>`).join("")}
+      </ul>`;
+    btn.textContent = `Vis ${label}`;
+    return `${label}.`;
   }
 
-  lastSearch.save(s);
-  const rooms = freeRooms(s);
-  if (!rooms.length) {
-    const alternatives = SLOTS
-      .filter(([a, b]) => (a !== s.fra || b !== s.til) && !(s.dato === today() && b * 60 <= nowMin()))
-      .map(([a, b]) => ({ a, b, n: freeRooms({ ...s, fra: a, til: b }).length }))
-      .filter((x) => x.n > 0);
-    out.innerHTML = `<div class="notice notice-error">
-      <h2>Ingen ledige lokaler ${esc(when)}</h2>
-      ${alternatives.length
-        ? `<p>Der er ledige lokaler på disse tidspunkter:</p><ul>${alternatives.map((x) =>
-            `<li><a href="index.html?${searchQuery({ ...s, fra: x.a, til: x.b })}">Kl. ${span(x.a * 60, x.b * 60)}: ${x.n} ${x.n === 1 ? "lokale" : "lokaler"}</a></li>`).join("")}</ul>`
-        : `<p>Prøv en anden dag, eller fjern nogle af dine behov.</p>`}
-      <p><a href="#dato">Ret din søgning</a></p></div>`;
-    focusHeading($("h2", out));
-    return;
+  // Brugertest: resultaterne lå under skærmkanten. Scroll, så overskriften står øverst.
+  function showResults() {
+    const target = valid ? $("h2", out) : formError;
+    if (!target) return;
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
   }
 
-  document.title = `${rooms.length} ledige lokaler · Lokalebooking`;
-  out.innerHTML = `<h2>${rooms.length} ${rooms.length === 1 ? "ledigt lokale" : "ledige lokaler"}</h2>
-    <p class="muted">${esc(cap(when))}</p>
-    <ul class="room-list">${rooms.map((r) => `
-      <li class="room room-sign room-link">
-        <h3><a href="${esc(roomUrl(r, s))}">Lokale <span class="room-no">${r.id}</span></a></h3>
-        <div class="room-info">
-          <p class="room-meta">${esc(features(r))}</p>
-          <p class="status status-free"><span aria-hidden="true">✓</span> Ledig ${span(s.fra * 60, s.til * 60)}</p>
-        </div>
-      </li>`).join("")}
-    </ul>`;
-  focusHeading($("h2", out));
+  const current = () => readSearch(new FormData(form));
+  let timer;
+  function update() {
+    dataError = false;
+    const s = current();
+    const msg = render(s);
+    // Adressen følger søgningen, så "Tilbage" fra et lokale husker den
+    history.replaceState(null, "", `index.html?${searchQuery(s)}`);
+    count.textContent = msg;
+  }
+  // Kort forsinkelse: skærmlæsere skal ikke afbrydes ved hvert klik,
+  // og i et rigtigt system sparer det kald til serveren
+  const onChange = () => { clearTimeout(timer); timer = setTimeout(update, 400); };
+  form.addEventListener("input", onChange);
+  form.addEventListener("change", onChange);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    clearTimeout(timer);
+    render(current());
+    history.replaceState(null, "", `index.html?${searchQuery(current())}`);
+    showResults();
+  });
+
+  // Resultaterne vises fra start. Kom man fra et link med en søgning, scrolles der til dem.
+  render(s);
+  const nav = performance.getEntriesByType("navigation")[0];
+  if (p.has("dato") && nav?.type !== "back_forward") showResults();
 }
 
 /* ---------- Side: Lokale og bekræft booking (lokale.html) ---------- */
